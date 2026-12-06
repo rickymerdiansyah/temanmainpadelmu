@@ -1197,7 +1197,7 @@ function genCore(v,isLast){
       if(c<bc){bc=c;matches=ms;}}}
   }else{
     const sel=pick(v.entries.map(p=>p.id),ap,4*k,keep,lp);
-    if(F.mex&&!first){sel.sort(byRank);for(let i=0;i<k;i++){const g=sel.slice(4*i,4*i+4);const opts=[[[g[0],g[3]],[g[1],g[2]]],[[g[0],g[2]],[g[1],g[3]]],[[g[0],g[1]],[g[2],g[3]]]];let bo=opts[0],bc=Infinity;for(const o of opts){const c=PL(o[0][0],o[0][1])+PL(o[1][0],o[1][1]);if(c<bc){bc=c;bo=o;}}matches.push({court:i,a:bo[0],b:bo[1]});}}
+    if(F.mex&&!first){sel.sort(byRank);for(let i=0;i<k;i++){const g=sel.slice(4*i,4*i+4);const opts=[[[g[0],g[3]],[g[1],g[2]]],[[g[0],g[2]],[g[1],g[3]]]];let bo=opts[0],bc=Infinity;for(const o of opts){const c=PL(o[0][0],o[0][1])+PL(o[1][0],o[1][1]);if(c<bc){bc=c;bo=o;}}matches.push({court:i,a:bo[0],b:bo[1]});}}
     else if(keep){for(let i=0;i<k;i++){const g=sel.slice(4*i,4*i+4);matches.push({court:i,a:[g[0],g[1]],b:[g[2],g[3]]});}}
     else{let bc=Infinity;for(let z=0;z<150;z++){const s=shuffle(sel),ms=[];let c=0;
       for(let i=0;i<k;i++){const g=s.slice(4*i,4*i+4);
@@ -1351,15 +1351,18 @@ function patchRound(t,ri){
   const r=t.rounds[ri],F=FORMATS[t.type],ent=id=>t.entries.find(e=>e.id===id);
   const ap={};t.rounds.forEach((x,i)=>{if(i!==ri)x.matches.forEach(m=>[...m.a,...m.b].forEach(id=>ap[id]=(ap[id]||0)+1));});
   const lp={};t.rounds.forEach((x,i)=>{if(i<ri)x.matches.forEach(m=>[...m.a,...m.b].forEach(id=>lp[id]=i));});
+  const lastP={},lastO={};for(let i=ri-1;i>=0;i--)for(const m of t.rounds[i].matches)for(const [S,O] of [[m.a,m.b],[m.b,m.a]])for(const x of S){if(!(x in lastO))lastO[x]=O.slice();if(!(x in lastP))lastP[x]=S.filter(y=>y!==x);}
   const swaps=[];
   const inRound=()=>new Set(r.matches.flatMap(m=>[...m.a,...m.b]));
   for(const m of r.matches){
     if(started(t,m))continue;
     for(const side of ['a','b'])for(let i=0;i<m[side].length;i++){
       const id=m[side][i],e=ent(id);if(e&&!e.away)continue;
-      const used=inRound();
+      const used=inRound(),mate=m[side].filter((_,j)=>j!==i),opp=m[side==='a'?'b':'a'];
+      /* avoid putting the replacement with its last partner, or (teams) against its last opponent */
+      const rep=c=>F.kind==='team'?(opp.some(o=>(lastO[c]||[]).includes(o)||(lastO[o]||[]).includes(c))?1:0):(mate.some(o=>(lastP[c]||[]).includes(o)||(lastP[o]||[]).includes(c))?1:0);
       const cand=t.entries.filter(c=>!c.away&&!used.has(c.id)&&(G(t)===1||(c.grp||0)===((e&&e.grp)||0))&&(F.kind!=='mix'||!e||c.g===e.g))
-        .sort((x,y)=>(ap[x.id]||0)-(ap[y.id]||0)||(lp[x.id]??-1)-(lp[y.id]??-1)||x.name.localeCompare(y.name));
+        .sort((x,y)=>rep(x.id)-rep(y.id)||(ap[x.id]||0)-(ap[y.id]||0)||(lp[x.id]??-1)-(lp[y.id]??-1)||x.name.localeCompare(y.name));
       if(cand.length){m[side][i]=cand[0].id;swaps.push([e?e.name:'?',cand[0].name]);}
       else swaps.push([e?e.name:'?',null]);
     }
@@ -1369,17 +1372,28 @@ function patchRound(t,ri){
   r.bye=byeIds(t,inRound());
   return swaps;
 }
+/* How many matches in round ri pair someone with their last partner (or, for teams, their last opponent) */
+function lastRepeats(t,ri){const team=FORMATS[t.type].kind==='team',last={};
+  for(let i=ri-1;i>=0;i--)for(const m of t.rounds[i].matches)for(const [S,O] of [[m.a,m.b],[m.b,m.a]])for(const x of S)if(!(x in last))last[x]=team?O.slice():S.filter(y=>y!==x);
+  const hit=(x,y)=>(last[x]||[]).includes(y)||(last[y]||[]).includes(x);let n=0;
+  for(const m of t.rounds[ri].matches){if(team){if(hit(m.a[0],m.b[0]))n++;}else for(const S of [m.a,m.b])if(S.length===2&&hit(S[0],S[1]))n++;}return n;}
 function reschedule(t){
   let last=-1;t.rounds.forEach((r,i)=>{if(r.matches.some(m=>started(t,m)))last=i;});
   let swaps=[],patched=-1;
   const cur=last+1<t.rounds.length?last+1:-1;
   if(last>=0&&t.rounds[last].matches.some(m=>!started(t,m))){swaps=patchRound(t,last);patched=last;}
-  if(cur>=0){swaps=swaps.concat(patchRound(t,cur));patched=cur;}
+  let redrawn=null;
+  if(cur>=0){const sw=patchRound(t,cur);patched=cur;
+    /* Mexicano family: if patching the open round left a repeat of a last partner/opponent, redraw that round when a fresh draw does better */
+    const rp=!isUpfront(t)&&!t.rounds[cur].matches.some(m=>started(t,m))?lastRepeats(t,cur):0;
+    if(rp){const all=t.rounds,pr=all[cur];t.rounds=all.slice(0,cur);let fresh=null;try{fresh=nextRound(t,false);}catch(e){}t.rounds=all;
+      if(fresh){t.rounds[cur]=fresh;if(lastRepeats(t,cur)<rp)redrawn=cur+1;else t.rounds[cur]=pr;}}
+    swaps=redrawn?swaps:swaps.concat(sw);}
   const keep=Math.max(last,patched)+1;const before=t.rounds.length;t.rounds=t.rounds.slice(0,keep);
   if(isUpfront(t)){fillUpfront(t);}
   else if(!t.rounds.length){if(!t.finished)t.rounds.push(nextRound(t,false));}
   if(!t.rounds.length)t.rounds.push({matches:[],bye:byeIds(t,new Set())});
-  return {swaps,patched,rebuiltFrom:isUpfront(t)&&t.rounds.length>keep?keep+1:null,to:t.rounds.length};
+  return {swaps,patched,redrawn,rebuiltFrom:isUpfront(t)&&t.rounds.length>keep?keep+1:null,to:t.rounds.length};
 }
 
 /* ---------- Draft / tournament creation ---------- */
@@ -1859,6 +1873,7 @@ function applyRoster(){
           if(k>=0)e.arr=false;const from=k>=0?k+1:n+1;return from>1?`${e.name} istirahat sampai ronde ${from-1}, main mulai ronde ${from}`:`${e.name} main mulai ronde ${from}`;}).join(' · ');
         msg=ok.length?msg+' · '+txt:txt;}
       if(r.rebuiltFrom)msg+=` · ronde ${r.rebuiltFrom}–${r.to} disusun ulang`;
+      if(r.redrawn)msg=(msg==='Perubahan disimpan'?'':msg+' · ')+`Ronde ${r.redrawn} diundi ulang supaya tidak ketemu partner/lawan yang sama dengan match terakhir`;
       toast(msg);if(r.patched>=0)selRound=r.patched;}
     catch(e){toast(e.message);}
   }
@@ -3039,7 +3054,7 @@ document.addEventListener('input',e=>{if(e.target.id==='pl-q'){PL.q=e.target.val
 const WICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2" fill="currentColor"/></svg>';
 const rpR=n=>'Rp'+Math.round(+n||0).toLocaleString('id-ID');
 const rpS=n=>(n<0?'−':'')+rpR(Math.abs(n));
-function kasPersons(t){return t.entries.filter(e=>!e.away).length*(FORMATS[t.type].kind==='team'?2:1);}
+function kasPersons(t){const ap=appear(t);return t.entries.filter(e=>!e.away||ap[e.id]).length*(FORMATS[t.type].kind==='team'?2:1);}
 function kasLast(skip){const ts=myTournaments().filter(x=>x.kas&&!x.kas._draft&&x.id!==skip).sort((a,b)=>String(b.date).localeCompare(String(a.date)));return ts[0]?ts[0].kas:null;}
 function kasDefaults(t){const L=kasLast(t.id)||{};return {fee:L.fee||0,payers:null,rate:L.rate||0,hours:L.hours||2,courts:t.courts||1,admin:L.admin||0,prize:L.prize||0,free:L.free!==undefined?L.free:true,freeN:FORMATS[t.type].kind==='team'?2:1,inOther:0,outOther:0,note:''};}
 function kasCalc(t,any){const k=t.kas;if(!k||(k._draft&&!any))return null;const payers=k.payers==null?kasPersons(t):k.payers;
@@ -3088,7 +3103,7 @@ function walletSummary(t){const k=t.kas,c=kasCalc(t,1);
 function renderWalletEdit(){
   const t=S.tournaments.find(x=>x.id===WT);if(!t||t._shared)return renderWallet();
   if(!t.kas){t.kas=kasDefaults(t);t.kas._draft=1;}
-  const k=t.kas,auto=kasPersons(t),unit=FORMATS[t.type].kind==='team'?`${t.entries.filter(e=>!e.away).length} tim × 2 orang`:`${auto} pemain`;
+  const k=t.kas,auto=kasPersons(t),unit=FORMATS[t.type].kind==='team'?`${auto/2} tim × 2 orang`:`${auto} pemain`;
   return `<section class="hero"><h1>${esc(t.name)}</h1><p class="muted" style="margin:0"><span>${esc(fmtDate(t.date))}</span> · <span>${FORMATS[t.type].label}</span> · <span>${t.courts} lapangan</span></p></section>
   <div class="wsum" id="wsum">${walletSummary(t)}</div>
   <div class="field"><span class="lbl">Pemasukan</span></div>
@@ -3107,7 +3122,7 @@ function renderWalletEdit(){
 const WMAP={'w-fee':'fee','w-payers':'payers','w-inOther':'inOther','w-rate':'rate','w-hours':'hours','w-courts':'courts','w-admin':'admin','w-prize':'prize','w-freeN':'freeN','w-outOther':'outOther'};
 document.addEventListener('input',e=>{const el=e.target;if(!el.classList||!el.classList.contains('wnum')||!WMAP[el.id])return;const t=S.tournaments.find(x=>x.id===WT);if(!t||!t.kas)return;delete t.kas._draft;
   const key=WMAP[el.id],pos=el.value.length-el.selectionStart;let raw,n;
-  if(key==='hours'){raw=el.value.replace(/[^0-9,.]/g,'').replace('.',',').replace(/,(?=.*,)/g,'').slice(0,4);n=raw===''?0:+raw.replace(',','.');el.value=raw;}
+  if(key==='hours'){raw=el.value.replace(/[^0-9,.]/g,'').replace(/\./g,',');const ci=raw.indexOf(',');if(ci>=0)raw=raw.slice(0,ci+1)+raw.slice(ci+1).replace(/,/g,'');raw=raw.slice(0,4);n=raw===''?0:+raw.replace(',','.');el.value=raw;}
   else{raw=el.value.replace(/[^0-9]/g,'').slice(0,10);n=raw===''?0:+raw;el.value=raw===''?'':n.toLocaleString('id-ID');}try{const p2=Math.max(0,el.value.length-pos);el.setSelectionRange(p2,p2);}catch(_){}
   t.kas[key]=(key==='payers'&&raw==='')?null:n;
   const box=document.getElementById('wsum');if(box)box.innerHTML=walletSummary(t);clearTimeout(PL.kasT);PL.kasT=setTimeout(save,500);});
@@ -3433,7 +3448,7 @@ const I18N_MONTH={Jan:'Jan',Feb:'Feb',Mar:'Mar',Apr:'Apr',Mei:'May',Jun:'Jun',Ju
 const I18N_DAY={Sen:'Mon',Sel:'Tue',Rab:'Wed',Kam:'Thu',Jum:'Fri',Sab:'Sat',Min:'Sun',Senin:'Monday',Selasa:'Tuesday',Rabu:'Wednesday',Kamis:'Thursday',Jumat:'Friday',Sabtu:'Saturday',Minggu:'Sunday'};
 function i18nDate(s){return String(s).replace(/\b(Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu|Sen|Sel|Rab|Kam|Jum|Sab|Min)(?=,)/g,d=>I18N_DAY[d]).replace(/\b(\d{1,2}) (Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember|Jan|Feb|Mar|Apr|Agu|Jun|Jul|Sep|Okt|Nov|Des)\b/g,(a,d,m)=>d+' '+I18N_MONTH[m]).replace(/^(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember) (\d{4})$/,(a,m,y)=>I18N_MONTH[m]+' '+y).replace(/(\d{1,2})\.(\d{2})$/,'$1:$2');}
 const I18N_D=i18nDate,I18N_PL=(n,one,many)=>(+n===1?one:many);
-const I18N_PAT=[[/^(\d+) lapangan$/,'$1 courts'],[/^Patungan (\d+) orang × (.+)$/,'Fees $1 people × $2'],[/^Sewa (\d+) lap × (\d+) jam × (.+)$/,'Rent $1 courts × $2 h × $3'],[/^Free mabar juara 1 \((\d+) × (.+)\)$/,'Free session for champions ($1 × $2)'],[/^Otomatis dari peserta: (.+)\. Ubah kalau ada yang belum bayar atau bayar terpisah\.$/,'Auto from players: $1. Change it if someone has not paid or paid separately.'],[/^(\d+) dari (\d+) chapter sudah diisi$/,'$1 of $2 chapters filled in'],[/^Sejak (.+)$/,'Since $1'],[/^(\d+) chapter dihitung$/,'$1 chapters counted'],[/^(\d+) chapter dihitung · (\d+) belum diisi kasnya$/,'$1 chapters counted · $2 not filled in'],[/^(\d+) chapter sebelum (.+) \(tidak dihitung\)$/,'$1 chapters before $2 (not counted)'],[/^Maksimal (\d+) poin per match$/,'Max $1 points per match'],[/^Maksimal (\d+) game per match$/,'Max $1 games per match'],[/^Nama dobel: (.+)\. Ubah atau hapus salah satunya supaya klasemen tidak tertukar\.$/,'Duplicate name: $1. Rename or remove one so the standings stay correct.'],[/^Sudah ada, tidak ditambahkan: (.+)$/,'Already listed, not added: $1'],[/^Sudah ada: (.+)$/,'Already listed: $1'],[/^Nama "(.+)" sudah ada$/,'Name "$1" already exists'],
+const I18N_PAT=[[/^(\d+) lapangan$/,'$1 courts'],[/^(?:(.+) · )?Ronde (\d+) diundi ulang supaya tidak ketemu partner\/lawan yang sama dengan match terakhir$/,(m,pre,n)=>(pre?(i18nT(pre)||pre)+' · ':'')+`Round ${n} redrawn so nobody repeats their last partner/opponent`],[/^Patungan (\d+) orang × (.+)$/,'Fees $1 people × $2'],[/^Sewa (\d+) lap × (\d+) jam × (.+)$/,'Rent $1 courts × $2 h × $3'],[/^Free mabar juara 1 \((\d+) × (.+)\)$/,'Free session for champions ($1 × $2)'],[/^Otomatis dari peserta: (.+)\. Ubah kalau ada yang belum bayar atau bayar terpisah\.$/,'Auto from players: $1. Change it if someone has not paid or paid separately.'],[/^(\d+) dari (\d+) chapter sudah diisi$/,'$1 of $2 chapters filled in'],[/^Sejak (.+)$/,'Since $1'],[/^(\d+) chapter dihitung$/,'$1 chapters counted'],[/^(\d+) chapter dihitung · (\d+) belum diisi kasnya$/,'$1 chapters counted · $2 not filled in'],[/^(\d+) chapter sebelum (.+) \(tidak dihitung\)$/,'$1 chapters before $2 (not counted)'],[/^Maksimal (\d+) poin per match$/,'Max $1 points per match'],[/^Maksimal (\d+) game per match$/,'Max $1 games per match'],[/^Nama dobel: (.+)\. Ubah atau hapus salah satunya supaya klasemen tidak tertukar\.$/,'Duplicate name: $1. Rename or remove one so the standings stay correct.'],[/^Sudah ada, tidak ditambahkan: (.+)$/,'Already listed, not added: $1'],[/^Sudah ada: (.+)$/,'Already listed: $1'],[/^Nama "(.+)" sudah ada$/,'Name "$1" already exists'],
 [/^(\d+) bulan$/,(a,n)=>n+I18N_PL(n,' month',' months')],[/^(\d+) hari$/,(a,n)=>n+I18N_PL(n,' day',' days')],[/^(\d+) tahun$/,(a,n)=>n+I18N_PL(n,' year',' years')],[/^(\d+) chapter$/,(a,n)=>n+I18N_PL(n,' chapter',' chapters')],[/^(\d+) poin$/,(a,n)=>n+' pts'],[/^(\d+) ronde$/,(a,n)=>n+I18N_PL(n,' round',' rounds')],[/^(\d+) sesi$/,(a,n)=>n+I18N_PL(n,' session',' sessions')],[/^(\d+) sesi · co-host$/,(a,n)=>n+I18N_PL(n,' session',' sessions')+' · co-host'],[/^(\d+) turnamen$/,(a,n)=>n+I18N_PL(n,' tournament',' tournaments')],[/^(\d+) turnamen \(total\)$/,(a,n)=>n+' tournaments (total)'],[/^(\d+) poin per match$/,(a,n)=>n+' points per match'],[/^(\d+) peserta di roda$/,(a,n)=>n+' on the wheel'],[/^(\d+)x$/,'$1x'],
 [/^(\d+) Pemain · (\d+) Lap\.$/,'$1 Players · $2 Courts'],[/^(\d+) Tim · (\d+) Lap\.$/,'$1 Teams · $2 Courts'],[/^(\d+) dari (\d+) tim hadir$/,'$1 of $2 teams present'],[/^(\d+) dari (\d+) pemain hadir$/,'$1 of $2 players present'],[/^(\d+) match belum ada skornya\.$/,(a,n)=>n+I18N_PL(n,' match has no score yet.',' matches have no score yet.')],
 [/^· (\d+) putra, (\d+) putri$/,'· $1 men, $2 women'],[/^(\d+)\. (.+)$/,(a,n,r)=>{const t=I18N_EXACT[r];return t?n+'. '+t:null;}],
