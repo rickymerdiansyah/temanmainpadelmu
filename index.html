@@ -4350,7 +4350,7 @@ function renderJdSet(){
   const evs=S.tournaments.filter(t=>t.owner===u.uid&&!t._shared&&t.sched&&tm(t)>now-3*3600e3).sort((a,b)=>tm(a)-tm(b));
   const pub=st.on&&st.slug,url=pub?jdUrl(st.slug):'';
   return `<section class="hero"><span class="brush">HALAMAN JADWAL</span><h1>Satu link untuk semua chapter.</h1><p class="muted" style="margin:0">Pemain membuka link ini, melihat sisa slot, lalu daftar di Reclub. Isinya diambil dari chapter terjadwal, jadi kamu tidak perlu mengetik ulang.</p></section>
-  <label class="switchrow" for="jd-on"><span><b>Halaman jadwal aktif</b><small>${JDF.on?'Siapa pun yang punya link bisa melihatnya.':'Link tidak bisa dibuka.'}</small></span><span class="switch"><input type="checkbox" id="jd-on" ${JDF.on?'checked':''}><i></i></span></label>
+  <label class="switchrow" for="jd-on"><span><b>Halaman jadwal aktif</b><small>${JDF.on?'Siapa pun yang punya link bisa melihatnya.':'Link tidak bisa dibuka.'}</small></span><span class="switch"><input type="checkbox" id="jd-on" ${JDF.on?'checked':''}><span></span></span></label>
   <div class="field"><label for="jd-slug">Alamat halaman</label><div class="jdslug"><span>${esc(jdBase()?location.host+'/jadwal/':'#jadwal-')}</span><input class="input" id="jd-slug" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(JDF.slug)}" placeholder="nama-komunitas"></div><span class="help">Huruf kecil, angka, dan tanda minus. 3–30 karakter.</span></div>
   <div class="field"><label for="jd-about">Kalimat pembuka</label><textarea class="input" id="jd-about" maxlength="200" rows="3" placeholder="Mis. Mabar pasangan tetap tiap Sabtu sore, area Cibubur – Kota Wisata.">${esc(JDF.about)}</textarea></div>
   ${JD.err?`<div class="err">${esc(JD.err)}</div>`:''}
@@ -4369,6 +4369,7 @@ function jdAction(a,el){
     case 'jd-share':{const url=location.href.split('#')[0]+(location.hash.startsWith('#jadwal-')?location.hash:'');const tt='Jadwal mabar '+((JDV.d&&JDV.d.title)||'');if(navigator.share){navigator.share({title:tt,url}).catch(()=>{});}else location.href='https://wa.me/?text='+encodeURIComponent(tt+'\n'+url);return false;}
   }
 }
+addEventListener('change',e=>{if(e.target&&e.target.id==='jd-on'&&view==='jdset'&&JDF){const g=id=>document.getElementById(id);JDF.on=e.target.checked;JDF.slug=g('jd-slug').value;JDF.about=g('jd-about').value;render();}});
 async function jdSaveFlow(){
   const u=accMe();if(!jdOK())return;
   const slug=String(document.getElementById('jd-slug').value||'').trim().toLowerCase(),about=String(document.getElementById('jd-about').value||'').trim().slice(0,200),on=document.getElementById('jd-on').checked;
