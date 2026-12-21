@@ -4923,14 +4923,14 @@ function jdRow(e){const i=jdInfo(e),F=FORMATS[e.type]||{label:''},full=i.cls==='
   return `<div class="row${full?' isfull':''}"><div class="inf">${jdBadge(jdCatOf(e))}<span class="nm">${esc(jdNm(e.name))}</span><span class="st ${i.cls}">${esc(st)}</span><span class="mt">${mt}</span></div>${btn}</div>`;}
 function renderJadwal(){
   const d=JDV.d,bd=d&&d._brand;
-  const head=`<header class="jdh"><span class="jdlogo">${bd&&bd.logo?`<img src="${esc(bd.logo)}" alt="">`:'TMP'}</span><span class="kk">PILIH JADWALMU</span>${d?`<button type="button" class="jdshare" data-act="jd-share" aria-label="Bagikan halaman ini">${I.share}</button>`:''}</header>`;
+  const head=`<header class="jdh"><span class="jdlogo">${bd&&bd.logo?`<img src="${esc(bd.logo)}" alt="">`:'TMP'}</span><span class="kk">${esc(String(d&&d.title||'Jadwal mabar').toUpperCase())}</span>${d?`<button type="button" class="jdshare" data-act="jd-share" aria-label="Bagikan halaman ini">${I.share}</button>`:''}</header>`;
   if(!d){
     if(JDV.state==='loading')return `<div class="je">${head}<div class="sk big"></div><div class="sk"></div><div class="sk"></div></div>`;
     return `<div class="je">${head}<div class="empty"><b>${JDV.state==='gone'?'Halaman jadwal tidak aktif':'Jadwal belum bisa dimuat'}</b><span>${JDV.state==='gone'?'Penyelenggara belum menerbitkan halaman ini, atau alamatnya salah ketik.':'Cek koneksi internet lalu muat ulang halaman.'}</span></div><div class="foot">DIBUAT DENGAN TMP · <a href="/">BUAT JADWAL KOMUNITASMU</a></div></div>`;
   }
   const now=Date.now(),tm=e=>{const x=new Date(e.date).getTime();return isNaN(x)?0:x;};
   const all=(d.ev||[]).filter(e=>{const x=tm(e);return !x||x+((e.hrs||2)*3600e3)>now;}).sort((a,b)=>tm(a)-tm(b));
-  let h=`<div class="je">${head}<h1>${esc(d.title)}</h1>${d.about?`<p class="jdabout">${esc(d.about)}</p>`:''}`;
+  let h=`<div class="je">${head}<h1>Pilih jadwalmu</h1>${d.about?`<p class="jdabout">${esc(d.about)}</p>`:''}`;
   if(d.live)h+=d.live.liveId?`<a class="jdlive" href="/#live-${esc(d.live.liveId)}"><i></i><span><b>Sedang main:</b> ${esc(d.live.name)}</span>Skor live ›</a>`:`<div class="jdlive"><i></i><span><b>Sedang main:</b> ${esc(d.live.name)}</span></div>`;
   if(!all.length){h+=`<div class="empty"><b>Belum ada jadwal berikutnya</b><span>Chapter baru akan muncul di sini begitu dijadwalkan.</span></div><div class="foot">DIBUAT DENGAN TMP · <a href="/">BUAT JADWAL KOMUNITASMU</a></div></div>`;return h;}
   const cats=Object.keys(JD_CC).filter(k=>all.some(e=>jdCatOf(e)===k));
