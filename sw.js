@@ -1,5 +1,5 @@
 /* TMP offline support: the app works on court without signal once it has been opened online. */
-const VERSION = 'tmp-v2-22';
+const VERSION = 'tmp-v2-23';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -12,6 +12,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.origin === location.origin && url.pathname.startsWith('/__/')) return; // halaman login Google: selalu langsung ke jaringan
   // App page: try the network first so updates arrive, fall back to the cached copy offline.
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {
     const root = new URL(self.registration.scope).pathname, isApp = url.origin === location.origin && (url.pathname === root || url.pathname === root + 'index.html');
