@@ -4968,7 +4968,7 @@ function renderJadwal(){
   const rest=days.filter(g=>g!==sel&&g.d>=sel.d).flatMap(g=>g.ev.map(e=>({g,e}))).slice(0,6);
   if(rest.length)h+=`<div class="nxt"><span class="lb">JADWAL BERIKUTNYA</span>${rest.map(({g,e})=>{const i=jdInfo(e),c=JD_CC[jdCatOf(e)];
     return `<button type="button" data-act="jd-day" data-d="${g.k}"><b>${esc(jdDay(e.date))} · ${esc(jdTime(new Date(e.date)))}</b>${c?`<i style="width:7px;height:7px;border-radius:50%;background:${c[4]};flex:none"></i>`:''}<span>${esc(jdNm(e.name))}</span><span class="st ${i.cls}" style="flex:none">${esc(i.cls==='full'?'Penuh':i.cls==='na'?(i.code?'Cek Reclub':'Menyusul'):i.txt)}</span></button>`;}).join('')}</div>`;
-  h+=`<p class="fine">Pendaftaran &amp; pembayaran lewat Reclub. Sisa slot diperbarui berkala.</p><div class="foot">DIBUAT DENGAN TMP · <a href="/">BUAT JADWAL KOMUNITASMU</a></div></div>`;
+  h+=`<p class="fine">Pendaftaran lewat Reclub. Sisa slot diperbarui berkala.</p><div class="foot">DIBUAT DENGAN TMP · <a href="/">BUAT JADWAL KOMUNITASMU</a></div></div>`;
   return h;
 }
 
