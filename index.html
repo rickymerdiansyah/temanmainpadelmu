@@ -4923,7 +4923,7 @@ function jdRow(e){const i=jdInfo(e),F=FORMATS[e.type]||{label:''},full=i.cls==='
   return `<div class="row${full?' isfull':''}"><div class="inf">${jdBadge(jdCatOf(e))}<span class="nm">${esc(jdNm(e.name))}</span><span class="st ${i.cls}">${esc(st)}</span><span class="mt">${mt}</span></div>${btn}</div>`;}
 function renderJadwal(){
   const d=JDV.d,bd=d&&d._brand;
-  const head=`<header class="jdh"><span class="jdlogo">${bd&&bd.logo?`<img src="${esc(bd.logo)}" alt="">`:'TMP'}</span><span class="kk">JADWAL MABAR</span>${d?`<button type="button" class="jdshare" data-act="jd-share" aria-label="Bagikan halaman ini">${I.share}</button>`:''}</header>`;
+  const head=`<header class="jdh"><span class="jdlogo">${bd&&bd.logo?`<img src="${esc(bd.logo)}" alt="">`:'TMP'}</span><span class="kk">PILIH JADWALMU</span>${d?`<button type="button" class="jdshare" data-act="jd-share" aria-label="Bagikan halaman ini">${I.share}</button>`:''}</header>`;
   if(!d){
     if(JDV.state==='loading')return `<div class="je">${head}<div class="sk big"></div><div class="sk"></div><div class="sk"></div></div>`;
     return `<div class="je">${head}<div class="empty"><b>${JDV.state==='gone'?'Halaman jadwal tidak aktif':'Jadwal belum bisa dimuat'}</b><span>${JDV.state==='gone'?'Penyelenggara belum menerbitkan halaman ini, atau alamatnya salah ketik.':'Cek koneksi internet lalu muat ulang halaman.'}</span></div><div class="foot">DIBUAT DENGAN TMP · <a href="/">BUAT JADWAL KOMUNITASMU</a></div></div>`;
