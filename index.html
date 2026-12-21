@@ -1053,7 +1053,7 @@ body.has-gnav .bnav{background:#fff;border-top:1px solid var(--line)}
 .phk small{font:500 10px "DM Mono",ui-monospace,monospace;letter-spacing:.1em;color:var(--muted)}
 .phk b{font:800 28px/1.1 "Bricolage Grotesque",system-ui,sans-serif}
 .phk span{font-size:12px;color:var(--muted)}
-.landing2{display:flex;flex-direction:column;gap:22px}
+.landing2{display:flex;flex-direction:column;gap:22px}.lsign{margin-left:auto;flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#231A13;color:#F6F3EE;font-weight:700;font-size:13px;cursor:pointer}.lh2 .lcta svg{width:20px;height:20px;flex:none}
 .lh2 .kick{font:500 10px "DM Mono",ui-monospace,monospace;letter-spacing:.12em;color:var(--muted)}
 .lh2 h1{margin:10px 0 12px;font:800 36px/1.03 "Bricolage Grotesque",system-ui,sans-serif;color:#231A13}
 .lh2 p{margin:0 0 20px;font-size:16px;line-height:1.45;color:#4A3F33}
@@ -1737,7 +1737,7 @@ const logoImg=(s=38)=>`<img class="logo" src="${LOGO_SRC}" alt="" width="${s}" h
 /* ---------- Rendering ---------- */
 function renderBar(){
   const bar=document.getElementById('bar');
-  if(view==='landing'||view==='gate'){bar.innerHTML=`${logoImg()}<div class="brand"><b>Teman Main Padelmu</b><small>PLAY · CONNECT · GROW</small></div>${view==='landing'?'<button class="btn primary sm" data-act="login-go" style="margin-left:auto">Masuk</button>':''}`;return;}
+  if(view==='landing'||view==='gate'){bar.innerHTML=`${logoImg()}<div class="brand"><b>Teman Main Padelmu</b><small>PLAY · CONNECT · GROW</small></div>${view==='landing'?'<button type="button" class="lsign" data-act="login-go">Masuk</button>':''}`;return;}
   if(view==='home'||view==='phome'){bar.innerHTML=`${logoImg()}<div class="brand"><b>Teman Main Padelmu</b><small>PLAY · CONNECT · GROW</small></div><span id="cloudchip"></span>${STANDALONE&&view==='home'?accBtn():''}`;paintCloud();return;}
   if(view==='jadwal'){bar.innerHTML='';return;}
   if(view==='live'){bar.innerHTML=`${logoImg()}<div class="brand"><b>TMP</b><small>Teman Main Padelmu</small></div><span class="livechip ${liveState}" id="livechip"><i></i>${{live:'LIVE',connecting:'Menghubungkan…',offline:'Offline',error:'Terputus',gone:'Tidak aktif'}[liveState]||'LIVE'}</span>`;return;}
@@ -3147,8 +3147,8 @@ function renderLanding(){
   return `<div class="landing2">
   <section class="lh2"><span class="kick">UNTUK ORGANIZER MABAR PADEL</span><h1>Kamu main, TMP yang ngitung.</h1>
     <p>Jadwal adil, klasemen langsung jadi, dan satu link jadwal untuk komunitasmu.</p>
-    <button class="btn primary block lcta" data-act="login-go">${GICON} <span>Coba gratis · ${FREE_LIMIT} turnamen</span></button>
-    <div class="lsec"><button type="button" class="linkbtn" data-act="guest">Coba tanpa login (1 turnamen)</button><button type="button" class="linkbtn" data-act="pl-me">Pemain? Masuk untuk lihat profilmu</button></div></section>
+    <button class="btn primary block lcta" data-act="login-go"><span>Coba gratis · ${FREE_LIMIT} turnamen</span></button>
+    <div class="lsec"><button type="button" class="linkbtn" data-act="pl-me">Pemain? Masuk untuk lihat profilmu</button></div></section>
   <section class="lben">
     <div><b>1</b><span><strong>Jadwal adil otomatis</strong><small>Americano, Mexicano, tim atau individu. Pemain telat tetap adil.</small></span></div>
     <div><b>2</b><span><strong>Klasemen langsung jadi</strong><small>Isi skor di lapangan, penonton lihat lewat link live.</small></span></div>
