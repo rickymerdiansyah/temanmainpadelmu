@@ -2194,7 +2194,7 @@ function renderCreate(){
   const scL={point:'Poin',normal:'Game',gs:'Games & Sets'}[d.scoring]||'';
   return `<form id="cform" novalidate${CF?' class="cf2"':''}>
   ${CF?`<h1 class="cf-h">Buat chapter</h1><p class="cf-s">${d.copiedFrom?`<span>Format, lapangan, dan skor diambil dari</span> <b data-noi18n>${esc(chOf(d.copiedFrom)!=null?'Chapter '+chOf(d.copiedFrom):d.copiedFrom)}</b>.`:'<span>Atur format, lapangan, dan peserta.</span>'}</p>`:''}
-  <div class="field"><label for="f-name">${CF?'Nama chapter':'Nama turnamen'}</label><input class="input" id="f-name" data-k="name" value="${esc(d.name)}" placeholder="[Chapter 5] Main Bareng Yuk" autocomplete="off"></div>
+  <div class="field"><label for="f-name">${CF?'Nama chapter':'Nama turnamen'}</label><input class="input" id="f-name" data-k="name" value="${esc(d.name)}" autocomplete="off"></div>
   ${STANDALONE?`<div class="field"><label for="f-cat">Kategori</label>${catSelect('f-cat',catOfDraft(d))}<span class="help">Dipakai untuk label & filter di halaman jadwal dan ranking.</span></div>`:''}
   ${CF?`<div class="field"><label for="f-date">Tanggal & jam</label><input class="input" type="datetime-local" id="f-date" data-k="date" value="${esc(d.date)}"></div>
   ${d.copiedFrom?'<p class="cf-n">Setelan disalin dari chapter terakhir. Kas tetap mulai kosong.</p>':''}
