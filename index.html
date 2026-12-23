@@ -1088,7 +1088,19 @@ body.has-gnav .bnav{background:#fff;border-top:1px solid var(--line)}
 .hstat .g>div{padding:14px 16px;min-width:0}
 .hstat .g>div:nth-child(odd){border-right:1px solid var(--line)}
 .hstat .g>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
-.hstat .g>div.jv{border-top:1px solid var(--line)}
+.hlab{margin:10px 0 0;font:500 10px 'DM Mono',ui-monospace,monospace;letter-spacing:.12em;color:var(--muted)}
+.hstat.jds{padding:16px;display:flex;flex-direction:column;gap:14px;margin-top:-4px}
+.jds .j1{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.jds .j1 b{display:block;font:800 34px/1 "Bricolage Grotesque",system-ui,sans-serif;color:#231A13}
+.jds .j1 small,.jds .j2 small{font-size:12px;color:var(--muted)}
+.jtr{flex:none;padding:6px 10px;border-radius:99px;background:#EFE8DD;color:#5A4B3B;font-size:12px;font-weight:600}
+.jtr.up{background:#E4F3E9;color:#0F6B36}.jtr.dn{background:#FBE9E4;color:#A23A1E}
+.jds .j2{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--bg)}
+.jds .j2 .ic{width:36px;height:36px;flex:none;border-radius:10px;background:#231A13;color:#D9A441;display:flex;align-items:center;justify-content:center}
+.jds .j2 .tx{flex:1;min-width:0}.jds .j2 .tx b{display:block;font-size:15px;color:#231A13}
+.jds .j3{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.jds .j3 b{color:#231A13}
+.hstat.hcash{margin-top:8px}.hstat.hcash .cash{border-top:0}
 .hstat .g b{display:block;font:800 24px/1.15 "Bricolage Grotesque",system-ui,sans-serif;color:#231A13}
 .hstat .g small{font-size:12px;color:var(--muted)}
 .hstat .cash{width:100%;min-height:52px;padding:0 16px;border:0;border-top:1px solid var(--line);background:transparent;display:flex;justify-content:space-between;align-items:center;gap:10px;font:500 13px var(--f-body);color:var(--muted);text-align:left}
@@ -1972,14 +1984,21 @@ function homeStats(){const mine=myTournaments().filter(t=>!t.sched&&!t.sample);i
   return {m,pm,ch:cur.length,matches,players:now.size,back,prevN:prev.length,prevP:before.size,ret:before.size?Math.round(back/before.size*100):null,cash,cashN,lastD};}
 function hMonthOnly(m){const d=new Date(m+'-01T00:00');return isNaN(d)?m:d.toLocaleString('id-ID',{month:'long'});}
 function hMonthName(m){const d=new Date(m+'-01T00:00');return isNaN(d)?m:d.toLocaleString('id-ID',{month:'long',year:'numeric'});}
+function jdStatCard(){const st=jdSet();if(!(jdOK()&&st&&st.on))return '';const L=v=>v==null?'…':v;const num=x=>typeof x==='number';
+  const d=num(JDS.n7)&&num(JDS.p7)?JDS.n7-JDS.p7:null;
+  const tr=d==null?'':d>0?`<span class="jtr up">▲ ${d} dari minggu lalu</span>`:d<0?`<span class="jtr dn">▼ ${-d} dari minggu lalu</span>`:'<span class="jtr">sama dengan minggu lalu</span>';
+  const pc=num(JDS.n7)&&num(JDS.k7)&&JDS.n7>0?Math.round(JDS.k7/JDS.n7*100)+'%':'–';
+  return `<p class="hlab">HALAMAN JADWAL</p><section class="hstat jds"><div class="j1"><div><b>${L(JDS.n7)}</b><small>pengunjung 7 hari terakhir</small></div>${tr}</div>
+  <div class="j2"><span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="tx"><b><span>${L(JDS.k7)} klik Daftar</span> · <span data-noi18n>${pc}</span></b><small>dari pengunjung yang lanjut ke Reclub</small></span></div>
+  <div class="j3"><span><span>Hari ini</span> <b>${L(JDS.n1)}</b></span><span><span>30 hari</span> <b>${L(JDS.n30)}</b> <span>pengunjung</span> · <b>${L(JDS.k30)}</b> <span>klik</span></span></div></section>`;}
 function homeStatsHtml(){const s=homeStats();if(!s)return '';jdStatsLoad();const dd=new Date(s.lastD+'T00:00');
   const upto=isNaN(dd)?'':dd.toLocaleString(jdEN()?'en-GB':'id-ID',{day:'numeric',month:'short'});
   return `<div class="hsec2"><b>${esc(hMonthName(s.m))}</b><span><span>data asli s.d.</span> <span data-noi18n>${esc(upto)}</span></span></div>
   <section class="hstat"><div class="g">
   <div><b>${s.ch}</b><small>chapter dimainkan</small></div><div><b>${s.matches}</b><small>match dengan skor</small></div>
   <div><b>${s.players}</b><small>pemain unik</small></div><div><b>${s.ret!=null?s.ret+'%':'–'}</b><small>${s.ret!=null?`<span>datang lagi</span> <span data-noi18n>(${s.back}/${s.prevP})</span> <span>dari ${esc(hMonthOnly(s.pm))}</span>`:'belum ada data bulan lalu'}</small></div>
-  ${jdOK()&&jdSet()&&jdSet().on?`<div class="jv"><b>${JDS.n7==null?'…':JDS.n7}</b><small>pengunjung halaman jadwal · 7 hari</small></div><div class="jv"><b>${JDS.n30==null?'…':JDS.n30}</b><small>pengunjung · 30 hari</small></div>`:''}</div>
-  ${s.cash!=null?`<button type="button" class="cash" data-act="wallet"><span>Kas bersih (hanya kamu)</span><b class="${s.cash<0?'neg':''}" data-noi18n>${s.cash>0?'+':''}${rpS(s.cash)}</b></button>`:''}</section>`;}
+</div>
+  </section>${jdStatCard()}<section class="hstat hcash"${s.cash!=null?'':' hidden'}>${s.cash!=null?`<button type="button" class="cash" data-act="wallet"><span>Kas bersih (hanya kamu)</span><b class="${s.cash<0?'neg':''}" data-noi18n>${s.cash>0?'+':''}${rpS(s.cash)}</b></button>`:''}</section>`;}
 function chStrip(name){const m=String(name).match(/^\s*\[?\s*chapter\s*(\d{1,3})\s*\]?\s*[-–·:]?\s*(.*)$/i);return m&&m[2]?m[2]:String(name);}
 function tlRow(t){const F=FORMATS[t.type]||{label:''},n=chOf(t.name),code=n!=null?String(n):(F.label.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()||'·');
   const st=t.sched?`<span class="st sch">Terjadwal</span>`:t.finished?`<span class="st">Selesai</span>`:`<span class="st live">LIVE</span>`;
@@ -4461,7 +4480,8 @@ Object.assign(I18N_EXACT,{"Total game yang dimenangkan":"Total games won","Total
 I18N_PAT.push([/^Dompet Host · kas chapter ini · (.+)$/,"Host Wallet · this chapter's cash · $1"],[/^Menang (\d+) · seri (\d+) · kalah 0$/,"Win $1 · draw $2 · loss 0"]);
 Object.assign(I18N_EXACT,{"Hubungkan link saja, peserta nanti":"Just link it, add players later","Detail chapter sudah terisi. Peserta bisa diambil saat Mulai di hari-H.":"Chapter details are filled. Players can be added on match day when you tap Start.","Butuh minimal 2 nama untuk membentuk tim.":"At least 2 names are needed to form a team.","Link Reclub terhubung":"Reclub link connected"});
 I18N_PAT.push([/^Link terhubung\. Diisi dari Reclub: (.+)$/,"Link connected. Filled from Reclub: $1"]);
-Object.assign(I18N_EXACT,{"datang lagi":"came back","pengunjung halaman jadwal · 7 hari":"schedule page visitors · 7 days","pengunjung · 30 hari":"visitors · 30 days"});
+Object.assign(I18N_EXACT,{"datang lagi":"came back","pengunjung halaman jadwal · 7 hari":"schedule page visitors · 7 days","pengunjung · 30 hari":"visitors · 30 days","HALAMAN JADWAL":"SCHEDULE PAGE","pengunjung 7 hari terakhir":"visitors in the last 7 days","dari pengunjung yang lanjut ke Reclub":"of visitors who went on to Reclub","Hari ini":"Today","30 hari":"30 days","pengunjung":"visitors","klik":"clicks","sama dengan minggu lalu":"same as last week"});
+I18N_PAT.push([/^▲ (\d+) dari minggu lalu$/,"▲ $1 vs last week"],[/^▼ (\d+) dari minggu lalu$/,"▼ $1 vs last week"],[/^(\d+|…|–) klik Daftar$/,"$1 Sign-up clicks"]);
 I18N_PAT.push([/^dari (.+)$/,(m,a)=>{const M={Januari:"January",Februari:"February",Maret:"March",April:"April",Mei:"May",Juni:"June",Juli:"July",Agustus:"August",September:"September",Oktober:"October",November:"November",Desember:"December"};return M[a]?"from "+M[a]:null;}]);
 const I18N={lang:(()=>{try{return localStorage.getItem('tmp.lang')==='en'?'en':'id';}catch(e){return 'id';}})(),orig:new WeakMap(),done:new WeakMap(),attrOrig:new WeakMap(),miss:new Set(),busy:false};
 const I18N_ATTRS=['placeholder','aria-label','title','alt'];
@@ -5015,7 +5035,7 @@ function enterJadwal(){
     if(!snap.exists()){JDV.d=null;JDV.state='gone';render();return;}
     try{JDV.d=JSON.parse(snap.data().json);JDV.d._brand=snap.data().brand||null;JDV.state='ok';}catch(e){JDV.state='error';}
     if(JDV.d&&JDV.d.title)document.title='Jadwal mabar · '+JDV.d.title;
-    render();jdCounts();jdVisit(JDV.slug,snap.data().owner);},()=>{JDV.state='error';render();});}).catch(()=>{JDV.state='error';render();});
+    JDV.owner=snap.data().owner||'';render();jdCounts();jdVisit(JDV.slug,JDV.owner);},()=>{JDV.state='error';render();});}).catch(()=>{JDV.state='error';render();});
   return true;
 }
 /* v2.37: pengunjung halaman jadwal — 1 hitungan per browser per hari (WIB), pemilik tidak dihitung, tanpa data pribadi */
@@ -5025,12 +5045,20 @@ function jdVisit(slug,owner){
   try{if(localStorage.getItem(k)===day)return;}catch(e){return;}
   setTimeout(async()=>{try{const me=accMe();if(me&&me.uid===owner)return;try{if(localStorage.getItem(k)===day)return;localStorage.setItem(k,day);}catch(e){return;}
     const c=await Live.core();await c.f.setDoc(c.f.doc(c.db,'jstat',slug,'days',day),{n:c.f.increment(1)},{merge:true});}catch(e){console.warn('jdvisit',e&&e.code||e);}},2500);}
+function jdClick(slug,href){
+  if(!slug||jdLoc()||navigator.webdriver)return;const code=jdCode(href)||'x',day=jdDayKey(),k='jdk_'+slug+'_'+day+'_'+code;
+  const me=accMe();if(me&&JDV.owner&&me.uid===JDV.owner)return;
+  try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1');Object.keys(localStorage).filter(x=>x.startsWith('jdk_'+slug+'_')&&!x.startsWith('jdk_'+slug+'_'+day)).forEach(x=>localStorage.removeItem(x));}catch(e){return;}
+  Live.core().then(c=>c.f.setDoc(c.f.doc(c.db,'jstat',slug,'days',day),{k:c.f.increment(1)},{merge:true})).catch(e=>console.warn('jdclick',e&&e.code||e));}
+document.addEventListener('click',e=>{if(view!=='jadwal')return;const a=e.target.closest&&e.target.closest('a[href*="reclub.co"]');if(a)jdClick(JDV.slug,a.getAttribute('href'));},true);
 function jdLoc(){return /^(localhost|127\.|\[::1\])/.test(location.hostname)||location.protocol==='file:';}
-const JDS={n7:null,n30:null,at:0,busy:false};
+const JDS={n7:null,n30:null,p7:null,n1:null,k7:null,k30:null,at:0,busy:false};
 function jdStatsLoad(force){const st=jdSet();if(!st||!st.on||!st.slug||!jdOK()||JDS.busy)return;if(!force&&Date.now()-JDS.at<10*60e3)return;JDS.busy=true;
   (async()=>{try{const c=await Live.core(),f=c.f,from=jdDayKey(Date.now()-29*86400e3),f7=jdDayKey(Date.now()-6*86400e3);
     const q=f.query(f.collection(c.db,'jstat',st.slug,'days'),f.where(f.documentId(),'>=',from));const sn=await f.getDocs(q);let a=0,b=0;
-    sn.forEach(d=>{const n=+d.data().n||0;a+=n;if(d.id>=f7)b+=n;});JDS.n30=a;JDS.n7=b;}catch(e){console.warn('jdstats',e&&e.code||e);if(JDS.n7==null){JDS.n7='–';JDS.n30='–';}}
+    const f14=jdDayKey(Date.now()-13*86400e3),td=jdDayKey();let p=0,t1=0,k7=0,k30=0;
+    sn.forEach(d=>{const n=+d.data().n||0,k=+d.data().k||0;a+=n;k30+=k;if(d.id>=f7){b+=n;k7+=k;}else if(d.id>=f14)p+=n;if(d.id===td)t1=n;});
+    Object.assign(JDS,{n30:a,n7:b,p7:p,n1:t1,k7,k30});}catch(e){console.warn('jdstats',e&&e.code||e);if(JDS.n7==null)Object.assign(JDS,{n7:'–',n30:'–',p7:null,n1:'–',k7:'–',k30:'–'});}
     JDS.at=Date.now();JDS.busy=false;if(view==='home')render();})();}
 function jdCode(u){const m=/reclub\.co\/(?:[a-z]{2}\/)?m\/([A-Za-z0-9_-]{3,40})/i.exec(String(u||''));return m?m[1]:'';}
 function jdCounts(){
