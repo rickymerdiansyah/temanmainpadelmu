@@ -5262,7 +5262,7 @@ function renderJadwal(){
     return `<section class="grp${allFull?' full':''}"><div class="gh"><span><b>${esc(g.t)}</b> <span>–${esc(jdSpan(e0.date,e0.hrs).split('–')[1]||'')}</span></span>${g.ev.length>1?`<em>${g.ev.length} chapter bersamaan</em>`:''}</div>${g.ev.map(jdRow).join('')}</section>`;}).join('');
   const rest=days.filter(g=>g!==sel&&g.d>=sel.d).flatMap(g=>g.ev.map(e=>({g,e}))).slice(0,6);
   if(rest.length)h+=`<div class="nxt"><span class="lb">JADWAL BERIKUTNYA</span>${rest.map(({g,e})=>{const i=jdInfo(e),c=JD_CC[jdCatOf(e)];
-    return `<button type="button" data-act="jd-day" data-d="${g.k}"><b>${esc(jdDay(e.date))} · ${esc(jdTime(new Date(e.date)))}</b>${c?`<i style="width:7px;height:7px;border-radius:50%;background:${c[4]};flex:none"></i>`:''}<span>${esc(jdNm(e.name))}</span><span class="st ${i.cls}" style="flex:none">${esc(i.cls==='full'?'Penuh':i.cls==='na'?(i.code?'Cek Reclub':'Menyusul'):i.txt)}</span></button>`;}).join('')}</div>`;
+    return `<button type="button" data-act="jd-day" data-d="${g.k}"><b>${esc(jdDay(e.date))} · ${esc(jdTime(new Date(e.date)))}</b>${c?`<i style="width:7px;height:7px;border-radius:50%;background:${c[4]};flex:none"></i>`:''}<span>${esc(jdNm(e.name))}</span>${i.n!=null&&i.q>0?`<span class="sb ${i.cls}" style="flex:none">${Math.min(i.n,i.q)}/${i.q}</span>`:`<span class="st ${i.cls}" style="flex:none">${esc(i.n!=null?i.txt:i.code?'Cek Reclub':'Menyusul')}</span>`}</button>`;}).join('')}</div>`;
   h+=`<p class="fine">Pendaftaran lewat Reclub. Angka slot (terisi/kuota) diambil dari Reclub saat halaman dibuka.</p><div class="foot">DIBUAT DENGAN TMP · <a href="/">BUAT JADWAL KOMUNITASMU</a></div></div>`;
   return h;
 }
