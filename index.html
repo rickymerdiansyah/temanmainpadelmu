@@ -1985,7 +1985,7 @@ function homeStats(){const mine=myTournaments().filter(t=>!t.sched&&!t.sample);i
 function hMonthOnly(m){const d=new Date(m+'-01T00:00');return isNaN(d)?m:d.toLocaleString('id-ID',{month:'long'});}
 function hMonthName(m){const d=new Date(m+'-01T00:00');return isNaN(d)?m:d.toLocaleString('id-ID',{month:'long',year:'numeric'});}
 function jdStatCard(){const st=jdSet();if(!(jdOK()&&st&&st.on))return '';const L=v=>v==null?'…':v;const num=x=>typeof x==='number';
-  const d=num(JDS.n7)&&num(JDS.p7)?JDS.n7-JDS.p7:null;
+  const d=num(JDS.n7)&&num(JDS.p7)&&JDS.p7>0?JDS.n7-JDS.p7:null;
   const tr=d==null?'':d>0?`<span class="jtr up">▲ ${d} dari minggu lalu</span>`:d<0?`<span class="jtr dn">▼ ${-d} dari minggu lalu</span>`:'<span class="jtr">sama dengan minggu lalu</span>';
   const pc=num(JDS.n7)&&num(JDS.k7)&&JDS.n7>0?Math.round(JDS.k7/JDS.n7*100)+'%':'–';
   return `<p class="hlab">HALAMAN JADWAL</p><section class="hstat jds"><div class="j1"><div><b>${L(JDS.n7)}</b><small>pengunjung 7 hari terakhir</small></div>${tr}</div>
