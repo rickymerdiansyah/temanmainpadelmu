@@ -1023,7 +1023,7 @@ html:has(body.jdmode){background:#F6F3EE}
 .pd{flex:none;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:600}.pd.up{background:rgb(143 211 166 / .16);color:#8FD3A6}.pd.dn{background:rgb(240 160 140 / .16);color:#F0A08C}
 .ppbar{position:relative;height:8px;border-radius:99px;background:rgb(255 255 255 / .14)}.ppbar i{display:block;height:100%;border-radius:99px;background:#D9A441}.ppbar b{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#F6F3EE;border:3px solid #D9A441;box-sizing:border-box}
 .ppsc{display:flex;justify-content:space-between;font-size:10px;color:#CBBCA6;margin-top:-6px}
-.ppst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:14px;border-top:1px solid rgb(255 255 255 / .14)}.ppst b{display:block;font:800 20px "Bricolage Grotesque",system-ui,sans-serif}.ppst small{font-size:11px;color:#CBBCA6}
+.ppst{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);gap:6px;padding-top:14px;border-top:1px solid rgb(255 255 255 / .14)}.ppst b{display:block;font:800 20px "Bricolage Grotesque",system-ui,sans-serif}.ppst small{font-size:11px;color:#CBBCA6}.ppst .msk b{font-size:18px;white-space:nowrap;letter-spacing:-.01em}
 .pbdg{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-right:-16px;padding-right:16px;scrollbar-width:none}.pbdg::-webkit-scrollbar{display:none}
 .pbdg>div{flex:none;width:96px;box-sizing:border-box;padding:12px 8px;border-radius:14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;background:#EFE8DD;border:1px dashed #D5CBBD}
 .pbdg>div.on{background:#fff;border:1px solid var(--line)}.pbdg .bi{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#E3DBCF;color:#7A6B58}.pbdg .on .bi{background:#231A13;color:#D9A441}
@@ -3668,7 +3668,7 @@ const LV_LO=0.5,LV_HI=4.0;
 const lvOf=e=>Math.max(LV_LO,Math.min(7,1.5+(e-1500)/300));
 const lvTxt=v=>jdEN()?v.toFixed(1):v.toFixed(1).replace('.',',');
 const LV_NAMES=[[1.0,'Newbie'],[1.5,'Beginner'],[2.0,'Upper Beginner'],[2.5,'Low Bronze'],[3.0,'Bronze'],[3.5,'High Bronze'],[4.0,'Low Silver'],[4.5,'Silver'],[5.5,'Gold'],[99,'Platinum']];
-const lvName=v=>LV_NAMES.find(([mx])=>v<mx)[1];
+const lvName=v=>{const r=Math.round(v*10)/10;return LV_NAMES.find(([mx])=>r<mx)[1];};
 function rLevel(p){if(!p||p.n<LV_MIN)return {ok:false,need:LV_MIN-((p&&p.n)||0)};const v=lvOf(p.elo);
   const m0=new Date();m0.setDate(1);const k=m0.toISOString().slice(0,7);const before=p.eloHist.filter(h=>String(h.date).slice(0,7)<k).pop();
   return {ok:true,v,txt:lvTxt(v),name:lvName(v),d:before?Math.round((v-lvOf(before.elo))*10)/10:null};}
@@ -3688,12 +3688,12 @@ const pIco=(k,sz)=>`<svg width="${sz||18}" height="${sz||18}" viewBox="0 0 24 24
 function passHtml(D){const ini=String(D.name).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?',lv=D.lv||{ok:false,need:LV_MIN};
   const pos=lv.ok?Math.round(Math.max(0,Math.min(1,(lv.v-LV_LO)/(LV_HI-LV_LO)))*100):0;const on=D.badges.filter(b=>b.on).length;
   const cats=D.cats||[],pc=cats.includes(RS.pcat)?RS.pcat:'all',log=D.log.filter(x=>pc==='all'||x.cat===pc),shown=RS.pall?log:log.slice(0,6);
-  const row=x=>`<div class="pmr"><span class="tx"><b><span>dengan</span> <span data-noi18n>${esc(x.wth.length?x.wth.join(' & '):'–')}</span> <i><span>vs</span> <span data-noi18n>${esc(x.vs.join(' & '))}</span></i></b><small><span data-noi18n>${esc(x.ch!=null?'Ch '+x.ch:String(x.tn).slice(0,24))}</span> · <span>Ronde ${x.r}</span> · <span data-noi18n>${esc(shortDate(x.date))}</span></small></span><span class="sc"><b data-noi18n>${esc(x.s)}</b><em class="${x.res}">${x.res==='w'?'Menang':x.res==='l'?'Kalah':'Seri'}</em></span></div>`;
+  const row=x=>`<div class="pmr"><span class="tx"><b><span>dengan</span> <span data-noi18n>${esc(x.wth.length?x.wth.join(' & '):'–')}</span> <i><span>vs</span> <span data-noi18n>${esc(x.vs.join(' & '))}</span></i></b><small><span data-noi18n>${esc(x.ch!=null?'Ch '+x.ch:String(x.tn).slice(0,24))}</span> · <span>Ronde ${x.r}</span> · <span>${esc(shortDate(x.date))}</span></small></span><span class="sc"><b data-noi18n>${esc(x.s)}</b><em class="${x.res}">${x.res==='w'?'Menang':x.res==='l'?'Kalah':'Seri'}</em></span></div>`;
   return `<section class="ppass"><div class="pph"><span class="ini">${esc(ini)}</span><span class="nm"><h1 data-noi18n>${esc(D.name)}</h1><small>${D.sub}</small></span></div>
   ${lv.ok?`<div class="pplv"><div><span class="tg">LEVEL PERKIRAAN</span><div class="v"><b data-noi18n>${lv.txt}</b><span>${lv.name}</span></div></div>${lv.d?`<span class="pd ${lv.d>0?'up':'dn'}">${lv.d>0?'▲':'▼'} <span data-noi18n>${lvTxt(Math.abs(lv.d))}</span> <span>bulan ini</span></span>`:''}</div>
-  <div class="ppbar" role="img" aria-label="Level ${lv.txt} dari skala 0,5 sampai 4"><i style="width:${pos}%"></i><b style="left:${pos}%"></b></div><div class="ppsc" data-noi18n><span>1,0 Beginner</span><span>2,5 Bronze</span><span>4,0 Silver</span></div>`
+  <div class="ppbar" role="img" aria-label="Level ${lv.txt} dari skala 0,5 sampai 4"><i style="width:${pos}%"></i><b style="left:${pos}%"></b></div><div class="ppsc" data-noi18n><span>${lvTxt(1)} Beginner</span><span>${lvTxt(2.5)} Bronze</span><span>${lvTxt(4)} Silver</span></div>`
   :`<div class="pplv"><div><span class="tg">LEVEL PERKIRAAN</span><div class="v"><b>–</b><span>muncul setelah ${LV_MIN} match · ${lv.need} lagi</span></div></div></div>`}
-  <div class="ppst">${D.stats.map(([v,l])=>`<div><b data-noi18n>${v}</b><small data-noi18n>${jdEN()?({chapter:v===1?'chapter':'chapters',match:v===1?'match':'matches',menang:'won',ranking:'ranking'})[l]||l:l}</small></div>`).join('')}</div></section>
+  <div class="ppst">${D.stats.map(([v,l])=>`<div${l==='msk'?' class="msk"':''}><b data-noi18n>${v}</b><small data-noi18n>${jdEN()?({chapter:v===1?'chapter':'chapters',match:v===1?'match':'matches',msk:'won–draw–lost',ranking:'ranking'})[l]||l:(l==='msk'?'menang–seri–kalah':l)}</small></div>`).join('')}</div></section>
   <div class="hsec2"><b>Badge</b><span><span>${on}</span> <span>dari</span> <span>${D.badges.length}</span></span></div>
   <div class="pbdg">${D.badges.map(b=>`<div class="${b.on?'on':''}"><span class="bi">${pIco(b.on?b.k:'lock')}</span><b>${b.t}</b><small>${b.s}</small></div>`).join('')}</div>
   <div class="hsec2"><b>Riwayat match</b><span><span>${log.length}</span> <span>match</span></span></div>
@@ -3703,7 +3703,7 @@ function passHtml(D){const ini=String(D.name).trim().split(/\s+/).slice(0,2).map
 function passFromLocal(name,season){const {P}=rCareer(),p=P[name];if(!p)return null;const lv=rLevel(p);
   const since=p.first?new Date(p.first.date):null,cats=[...new Set(p.log.map(x=>x.cat))].filter(k=>R_CATL[k]);
   return {name,sub:`<span>Teman Main Padelmu</span>${since&&!isNaN(since)?` · <span>sejak</span> <span data-noi18n>${esc(since.toLocaleString(jdEN()?'en-GB':'id-ID',{month:'short',year:'numeric'}))}</span>`:''}`,lv,
-    stats:[[p.att||0,'chapter'],[p.n,'match'],[p.n?Math.round(p.w/p.n*100)+'%':'–','menang'],[season&&season.rank?'#'+season.rank:'–','ranking']],badges:rBadges(p),log:p.log.slice().reverse(),cats};}
+    stats:[[p.att||0,'chapter'],[p.n,'match'],[`${p.w}–${p.d}–${p.l}`,'msk'],[season&&season.rank?'#'+season.rank:'–','ranking']],badges:rBadges(p),log:p.log.slice().reverse(),cats};}
 /* --- similar names --- */
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
   for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length];}
@@ -3851,7 +3851,7 @@ function plBody(profs,mine){
   const A=plAgg(profs),name=(profs[0]&&profs[0].member)||(accMe()&&accMe().name)||'Pemain';
   const pp=profs.find(p=>p.st&&p.st.pass);
   if(STANDALONE&&pp){const s=pp.st,X=s.pass,cl=pp.club||{};const D={name:pp.member||name,sub:`<span data-noi18n>${esc(cl.name||'Komunitas')}</span>${profs.length>1?` · <span>${profs.length}</span> <span>komunitas</span>`:''}`,lv:X.lv,
-      stats:[[s.att||0,'chapter'],[s.played||0,'match'],[s.played?Math.round((s.w||0)/s.played*100)+'%':'–','menang'],[s.rank?'#'+s.rank:'–','ranking']],badges:X.badges||[],log:X.log||[],cats:X.cats||[]};
+      stats:[[s.att||0,'chapter'],[s.played||0,'match'],[`${s.w||0}–${s.d||0}–${s.l||0}`,'msk'],[s.rank?'#'+s.rank:'–','ranking']],badges:X.badges||[],log:X.log||[],cats:X.cats||[]};
     return `${passHtml(D)}${(X.n||0)>(X.log||[]).length?`<p class="note">Menampilkan ${(X.log||[]).length} match terakhir dari ${X.n}.</p>`:''}
     ${profs.length>1||mine?`<div class="field"><span class="lbl">Per komunitas</span>${profs.map(p=>{const s=p.st||{};const cl=p.club||{};
     return `<div class="plcom"><div class="top">${plLogo(cl)}<span><b>${esc(cl.name||'Komunitas')}</b><small>sebagai ${esc(p.member)} · hadir ${s.att||0}/${s.tot||0} chapter${s.rank?` · ${esc(s.season||'')} #${s.rank} dari ${s.of}`:''}</small></span>${s.rank?`<span class="rk">#${s.rank}</span>`:''}</div>${plCats(s)}
