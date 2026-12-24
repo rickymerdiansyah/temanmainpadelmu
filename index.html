@@ -2047,8 +2047,7 @@ function rcMetaFetch(code){
   const leg=()=>apiFetch('/?link='+encodeURIComponent('https://reclub.co/m/'+code)).then(r=>r.json()).then(d=>({ok:!!(d&&d.ok),legacy:true,code,title:d&&d.title||'',confirmed:(d&&d.confirmed)||[],count:d&&d.ok?(d.count||(d.confirmed||[]).length):(d&&d.error==='no_confirmed'?0:null),error:d&&!d.ok?d.error:null}));
   return fetch('/rc/meta?code='+encodeURIComponent(code)).then(r=>{if(r.status>=500||!/json/.test(r.headers.get('content-type')||''))throw 0;return r.json();})
     .then(d=>{if(!d)throw 0;if(!d.ok)return {ok:false,code,error:d.error,count:null,confirmed:[]};return {...d,count:typeof d.count==='number'?d.count:(d.confirmed||[]).length};}).catch(()=>leg());}
-/* Reclub: request → diterima host masuk waitlist (belum bayar) → bayar = confirmed. Waitlist selama kuota belum penuh = menunggu bayar; lebihnya = antre. */
-function rcSplitW(n,q,w){n=+n||0;w=+w||0;const pend=q?Math.min(w,Math.max(0,q-n)):w,queue=w-pend;return {pend,queue};}
+/* Reclub: request → diterima host masuk waitlist (belum bayar) → bayar = confirmed. Badge slot hanya menghitung confirmed; waitlist ditampilkan sebagai keterangan. Jumlah request tidak tampil di halaman publik Reclub. */
 function rcEntry(d){return {n:d&&d.count!=null?d.count:null,q:d&&d.quota||null,w:d&&d.waitlist||0,names:(d&&d.confirmed||[]).slice(0,80),meta:d&&d.ok&&!d.legacy?{title:d.title,start:d.start,tz:d.tz,duration:d.duration,quota:d.quota,price:d.price,venue:d.venue,address:d.address,past:d.past,cancelled:d.cancelled}:null,at:Date.now(),err:!d||d.count==null};}
 function rcLocalDT(sec,tz){try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:tz||'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(sec*1000));const g=t=>(p.find(x=>x.type===t)||{}).value;return `${g('year')}-${g('month')}-${g('day')}T${g('hour')}:${g('minute')}`;}catch(e){return '';}}
 function rcCleanTitle(s){
@@ -2331,7 +2330,7 @@ function echip(e,i,F){
 function schedDraft(t){const d=newDraft();if(R_CATL[t.cat]){d.cat=t.cat;d.catSet=true;}if(t.pub){d.pShow=t.pub.show!==false;d.pVenue=t.pub.venue||'';d.pPrice=t.pub.price||'';d.pQuota=t.pub.quota||'';d.pLevel=t.pub.level||'';d.pHrs=t.pub.hrs||2;}for(const k of ['name','type','date','courts','groups','scoring','total','roundsMode','roundsN','courtUsage','sortBy','order','comp','hidePublic','gsWin','gsDraw'])if(t[k]!==undefined&&t[k]!==null)d[k]=t[k];if(t.courtNames)d.courtNames=t.courtNames.slice();
   if(d.total==null)d.total=TOTALS[d.scoring]?TOTALS[d.scoring][0]:0;d.entries=t.entries.map(e=>({id:e.id,name:e.name,g:e.g,...(d.groups>1?{grp:e.grp||0}:{})}));d.reclub=t.reclub||'';return d;}
 function schedRcBox(t,own){const code=jdCode(t.reclub||'');if(!code)return '';const r=rcGet(code)||{},q=(t.pub&&+t.pub.quota)||r.q||0;
-  const sw=rcSplitW(r.n,q,r.w);const head=r.loading&&r.n==null?'Membaca Reclub…':r.err&&r.n==null?'Reclub belum bisa dibaca':`${r.n} terkonfirmasi${q?' dari '+q:''}${sw.pend?' · '+sw.pend+' menunggu bayar':''}${sw.queue?' · '+sw.queue+' antre':''}`;
+  const head=r.loading&&r.n==null?'Membaca Reclub…':r.err&&r.n==null?'Reclub belum bisa dibaca':`${r.n} terkonfirmasi${q?' dari '+q:''}${r.w?' · '+r.w+' waitlist':''}`;
   return `<section class="srcb"><div class="srch"><b>Peserta di Reclub</b><span>${esc(head)}</span></div>
   ${(r.names||[]).length?`<div class="srcn">${r.names.map(n=>`<span data-noi18n>${esc(n)}</span>`).join('')}</div>`:(r.n===0?'<p class="help" style="margin:0">Belum ada yang terkonfirmasi. Daftar ini diperbarui otomatis saat halaman dibuka.</p>':'')}
   <div class="srca"><button type="button" class="btn ghost sm" data-act="tp-rcpull" data-code="${esc(code)}"${r.loading?' disabled':''}>${r.loading?'Membaca…':'Perbarui peserta'}</button>${own?'<button type="button" class="btn ghost sm" data-act="sched-rcsync">Tarik ulang detail dari Reclub</button>':''}</div></section>`;}
@@ -4605,6 +4604,7 @@ I18N_PAT.push([/^Semua · (\d+)$/,"All · $1"],[/^(\d+) chapter bersamaan$/,"$1 
 Object.assign(I18N_EXACT,{"Pendaftaran lewat Reclub. Angka slot (terisi/kuota) diambil dari Reclub saat halaman dibuka.":"Sign-up is on Reclub. Spot numbers (filled/quota) come from Reclub when the page opens."});
 I18N_PAT.push([/^(\d+) di waitlist$/,"$1 on the waitlist"],[/^(\d+) dari (\d+) slot terisi$/,"$1 of $2 spots filled"]);
 I18N_PAT.push([/^(\d+) menunggu bayar(?: · (\d+) antre)?$/,(m,a,b)=>a+" awaiting payment"+(b?" · "+b+" in queue":"")],[/^(\d+) antre$/,"$1 in queue"],[/^(\d+) terkonfirmasi(?: dari (\d+))?(?: · (\d+) menunggu bayar)?(?: · (\d+) antre)?$/,(m,a,q,p,w)=>a+" confirmed"+(q?" of "+q:"")+(p?" · "+p+" awaiting payment":"")+(w?" · "+w+" in queue":"")]);
+I18N_PAT.push([/^(\d+) waitlist$/,"$1 on the waitlist"]);
 const I18N={lang:(()=>{try{return localStorage.getItem('tmp.lang')==='en'?'en':'id';}catch(e){return 'id';}})(),orig:new WeakMap(),done:new WeakMap(),attrOrig:new WeakMap(),miss:new Set(),busy:false};
 const I18N_ATTRS=['placeholder','aria-label','title','alt'];
 function i18nKey(s){return String(s).replace(/\s+/g,' ').trim();}
@@ -5203,11 +5203,11 @@ function jdCounts(){
 }
 function jdInfo(e){
   const code=jdCode(e.reclub),r=code?JDV.rc[code]:null,n=r&&r.n!=null?r.n:null,q=e.quota||(r&&r.q)||0,w=r&&r.w||0,team=FORMATS[e.type]&&FORMATS[e.type].kind==='team';
-  const sw=rcSplitW(n,q,w),fill=n!=null?n+sw.pend:null;const left=q&&n!=null?q-fill:null;
+  const fill=n;const left=q&&n!=null?q-n:null;
   let cls='na',txt=code?(r&&r.loading?'Mengecek slot…':'Cek slot di Reclub'):'Pendaftaran menyusul';
   if(n!=null&&q){if(left<=0){cls='full';txt='Penuh';}else if(left<=(team?2:2)){cls='few';txt=`Sisa ${left} slot`;}else{cls='ok';txt=`Sisa ${left} slot`;}}
   else if(n!=null){cls='ok';txt=`${n} sudah daftar`;}
-  return {code,n,q,w,team,left,cls,txt,pend:sw.pend,queue:sw.queue,fill,href:code?'https://reclub.co/m/'+code:''};
+  return {code,n,q,w,team,left,cls,txt,fill,href:code?'https://reclub.co/m/'+code:''};
 }
 function jdTiles(i){
   const unit=i.team?2:1,slots=Math.min(24,Math.ceil(i.q/unit)),filled=Math.min(slots,Math.floor(i.n/unit));let h='',you=false;
@@ -5223,7 +5223,7 @@ function jdCatOf(e){try{return rCat(e);}catch(x){return 'lain';}}
 function jdBadge(k){const c=JD_CC[k];return c?`<span class="bdg" style="background:${c[2]};color:${c[3]}">${c[1]}</span>`:'';}
 function jdRow(e){const i=jdInfo(e),F=FORMATS[e.type]||{label:''},full=i.cls==='full';
   const hasN=i.n!=null&&i.q>0;
-  const st=hasN?[i.pend?`${i.pend} menunggu bayar`:'',i.queue?`${i.queue} antre`:''].filter(Boolean).join(' · '):i.txt;
+  const st=hasN?(i.w?`${i.w} waitlist`:''):i.txt;
   const sb=hasN?`<span class="sb ${i.cls}" aria-label="${Math.min(i.fill,i.q)} dari ${i.q} slot terisi">${Math.min(i.fill,i.q)}/${i.q}</span>`:'';
   const mt=[F.label,(+e.courts||1)+' lapangan',e.level||'',e.price?jdRp(e.price):'',e.venue||''].filter(Boolean).map(esc).join(' · ');
   const btn=!i.href?`<span class="btn2 off">Menyusul</span>`:full?`<a class="btn2 wl" href="${esc(i.href)}" target="_blank" rel="noopener" aria-label="Masuk waiting list ${esc(e.name)} di Reclub">Waiting list</a>`:`<a class="btn2" href="${esc(i.href)}" target="_blank" rel="noopener" aria-label="Daftar ${esc(e.name)} di Reclub">Daftar</a>`;
