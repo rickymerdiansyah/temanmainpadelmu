@@ -3242,7 +3242,7 @@ const CT={pushed:{},kasP:{},kasWarn:false,timer:null,chain:Promise.resolve(),
   /* v2.43: kas chapter & Dompet ikut realtime antar perangkat (sebelumnya hanya saat aplikasi dibuka) */
   async listenKas(){if(this.unsubKas||!accActive())return;const c=await Live.core(),f=c.f,uid=ACCT.me.uid;
     this.unsubKas=f.onSnapshot(f.collection(c.db,'users',uid,'kas'),snap=>{let ch=false,keep=false;
-      snap.docChanges().forEach(dc=>{if(dc.type==='removed')return;const id=dc.doc.id,x=dc.doc.data();if(x.json===this.kasP[id])return;const r=this.kasApply(uid,id,x);if(r===1)ch=true;else if(r===2)keep=true;});
+      snap.docChanges().forEach(dc=>{if(dc.type==='removed')return;const id=dc.doc.id,x=dc.doc.data();if(x.json===this.kasP[id]){const t0=id[0]==='_'?null:S.tournaments.find(y=>y.id===id);if(!(t0&&!t0.kas))return;}const r=this.kasApply(uid,id,x);if(r===1)ch=true;else if(r===2)keep=true;});
       if(keep)this.schedule();if(ch){localSave();softRender();}},e=>console.warn('listen kas',e));},
   async pull(){
     if(!accActive())return;const c=await Live.core(),f=c.f,uid=ACCT.me.uid;
