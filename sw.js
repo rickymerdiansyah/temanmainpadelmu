@@ -1,5 +1,5 @@
 /* TMP offline support: the app works on court without signal once it has been opened online. */
-const VERSION = 'tmp-v2-54-1';
+const VERSION = 'tmp-v2-56-1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-512-maskable.png'];
 
 self.addEventListener('install', e => {
